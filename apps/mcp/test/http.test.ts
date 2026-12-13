@@ -51,9 +51,9 @@ async function login(user: string, scope = 'shops:read reports:generate') {
   return (await response.json()).access_token as string
 }
 const version = '2026-07-28'
-function client(token: string, native = false) {
+function client(token: string, native = false, policy = 'hint') {
   let id = 0
-  async function rpc(method: string, params: Record<string, unknown> = {}) {
+  async function raw(method: string, params: Record<string, unknown> = {}) {
     const _meta = {
       'io.modelcontextprotocol/protocolVersion': version,
       'io.modelcontextprotocol/clientInfo': { name: 'lab', version: '1' },
@@ -73,6 +73,7 @@ function client(token: string, native = false) {
       JSON.stringify({ jsonrpc: '2.0', id: ++id, method, params: { ...params, _meta } }),
       {
         Authorization: `Bearer ${token}`,
+        'X-Lab-Discovery': policy,
         Accept: 'application/json, text/event-stream',
         'Content-Type': 'application/json',
         'Mcp-Method': method,
@@ -80,14 +81,19 @@ function client(token: string, native = false) {
         ...(name ? { 'Mcp-Name': String(name) } : {}),
       },
     )
-    const raw = await res.text()
-    expect(res.status, raw).toBe(200)
-    const message = JSON.parse(raw)
+    return res
+  }
+  async function rpc(method: string, params: Record<string, unknown> = {}) {
+    const res = await raw(method, params)
+    const payload = await res.text()
+    expect(res.status, payload).toBe(200)
+    const message = JSON.parse(payload)
     if (message.error) throw Error(JSON.stringify(message.error))
     return message.result
   }
   return {
     rpc,
+    raw,
     call: (name: string, args: Record<string, unknown> = {}) =>
       rpc('tools/call', { name, arguments: args }),
   }
@@ -117,7 +123,7 @@ it('discovers tools, prompts, public skills and authorized resources', async () 
   expect(
     (await c.rpc('resources/read', { uri: 'docs://commerce/metrics' })).contents[0].text,
   ).toContain('退款率')
-  await expect(c.rpc('resources/read', { uri: 'skill://private/SKILL.md' })).rejects.toThrow()
+  await expect(c.rpc('resources/read', { uri: 'skill://diagnose/SKILL.md' })).rejects.toThrow()
   const limited = client(await login('alice', 'shops:read'))
   const tools = JSON.stringify(await limited.rpc('tools/list'))
   expect(tools).not.toContain('generate_report')
@@ -183,4 +189,105 @@ it('uses the same tenant filter for REST and MCP and does not pass the bearer do
   const rows = await (await request('/api/shops/20001/orders', undefined, headers)).json()
   expect(rows[0].product).toBe('键盘')
   expect((await request('/api/shops', '{}', headers)).status).toBe(405)
+})
+
+it('lets a client discover additional tools without bypassing HTTP step-up consent', async () => {
+  const token = await login('alice', 'shops:read')
+  for (const policy of ['hidden', 'hint', 'challenge']) {
+    const c = client(token, true, policy)
+    const tools = await c.rpc('tools/list')
+    expect(tools.tools).toHaveLength(policy === 'challenge' ? 8 : 6)
+    const info = await c.rpc('server/discover')
+    expect(info.instructions.includes('reports:generate')).toBe(policy !== 'hidden')
+    for (const name of ['generate_report', 'cancel_report_job']) {
+      const r = await c.raw('tools/call', {
+        name,
+        arguments: { shopId: '10001', idempotencyKey: 'forbidden' },
+      })
+      expect(r.status).toBe(403)
+      expect(r.headers.get('www-authenticate')).toContain('scope="shops:read reports:generate"')
+    }
+    expect((await c.raw('subscriptions/listen', { notifications: { taskIds: [] } })).status).toBe(
+      403,
+    )
+  }
+  const retry = client(await login('alice'), true)
+  const task = await retry.call('generate_report', { shopId: '10001', idempotencyKey: 'forbidden' })
+  expect(task.status).toBe('working')
+})
+async function subscribe(c: ReturnType<typeof client>, ...taskIds: string[]) {
+  return c.raw('subscriptions/listen', { notifications: { taskIds } })
+}
+function streamReader(response: Response) {
+  expect(response.headers.get('content-type')).toContain('text/event-stream')
+  const reader = response.body?.getReader()
+  if (!reader) throw Error('missing stream')
+  return {
+    async next() {
+      const event = await reader.read()
+      if (event.done) return null
+      return JSON.parse(new TextDecoder().decode(event.value).slice(6))
+    },
+    close: () => reader.cancel(),
+  }
+}
+it('acknowledges one stream for multiple tasks, delivers full terminal states and recovers misses', async () => {
+  const c = client(await login('alice'), true)
+  const args = { shopId: '10001' }
+  const ok = await c.call('generate_report', { ...args, idempotencyKey: 'success' })
+  const bad = await c.call('generate_report', {
+    ...args,
+    idempotencyKey: 'fail',
+    simulateFailure: true,
+  })
+  const cancel = await c.call('generate_report', {
+    ...args,
+    idempotencyKey: 'interrupt',
+    durationSeconds: 600,
+  })
+  expect(cancel.pollIntervalMs).toBe(10000)
+  const ids = [ok.taskId, bad.taskId, cancel.taskId]
+  const stream = streamReader(await subscribe(c, ...ids))
+  const ack = await stream.next()
+  expect(ack.method).toBe('notifications/subscriptions/acknowledged')
+  expect(ack.params.notifications.taskIds).toEqual(ids)
+  for (const id of ids) {
+    const m = await stream.next()
+    expect(m.method).toBe('notifications/tasks')
+    expect(m.params._meta).toEqual(ack.params._meta)
+    expect(m.params).toMatchObject({ taskId: id, status: 'working' })
+  }
+  await c.rpc('tasks/cancel', { taskId: cancel.taskId })
+  expect((await stream.next()).params.status).toBe('cancelled')
+  const ends = [(await stream.next()).params, (await stream.next()).params]
+  expect(ends.find((s) => s.taskId === ok.taskId).result.structuredContent.uri).toBe(
+    `report://shop/${ok.taskId}`,
+  )
+  expect(ends.find((s) => s.taskId === bad.taskId)).toMatchObject({
+    status: 'failed',
+    error: { code: -32603 },
+  })
+  await stream.close()
+  const recovered = streamReader(await subscribe(c, ok.taskId))
+  expect((await recovered.next()).method).toBe('notifications/subscriptions/acknowledged')
+  expect((await recovered.next()).params.status).toBe('completed')
+  await recovered.close()
+})
+it('checks capability and ownership, and stops delivery after revocation', async () => {
+  const token = await login('bob')
+  const bob = client(token, true)
+  const task = await bob.call('generate_report', { shopId: '20001', idempotencyKey: 'bob-event' })
+  const unsupported = await subscribe(client(token), task.taskId)
+  expect((await unsupported.json()).error.code).toBe(-32021)
+  const alice = await login('alice')
+  const forbidden = await subscribe(client(alice, true), task.taskId)
+  expect((await forbidden.json()).error.code).toBe(-32602)
+  const session = await request('/lab/session', undefined, { Authorization: `Bearer ${alice}` })
+  expect(await session.text()).not.toContain(task.taskId)
+  const stream = streamReader(await subscribe(bob, task.taskId))
+  await stream.next()
+  await stream.next()
+  await request('/oauth/revoke', new URLSearchParams({ token }))
+  expect(await stream.next()).toBeNull()
+  await stream.close()
 })

@@ -1,0 +1,397 @@
+:root {
+  --ink: #172e32;
+  --sub: #526d70;
+  --line: #dbe6e3;
+  --teal: #006c59;
+  --bg: #f3f6f5;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--bg);
+  font:
+    15px / 1.6 system-ui,
+    -apple-system,
+    sans-serif;
+}
+.wrap {
+  max-width: 1280px;
+  margin: auto;
+  padding: 0 36px;
+}
+.bar,
+.row,
+nav,
+header strong {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.bar {
+  justify-content: space-between;
+}
+header {
+  background: #103837;
+  color: white;
+}
+header .bar {
+  height: 64px;
+}
+header strong {
+  font-size: 21px;
+  letter-spacing: 0.3px;
+}
+header span {
+  margin-right: auto;
+  color: #b5d4cc;
+  font-size: 14px;
+  padding-left: 16px;
+  margin-left: 10px;
+  border-left: 1px solid #42605e;
+}
+svg {
+  width: 30px;
+  stroke: #81e3bc;
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+.title {
+  margin: 28px 0 18px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 31px;
+  letter-spacing: -0.6px;
+}
+h2 {
+  font-size: 22px;
+  margin: 3px 0 10px;
+}
+h3 {
+  font-size: 16px;
+}
+p,
+dd {
+  color: var(--sub);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+p {
+  margin: 4px 0 12px;
+}
+.title p {
+  margin: 0;
+}
+small,
+.kicker,
+code,
+pre,
+summary {
+  font:
+    13px / 1.6 ui-monospace,
+    SFMono-Regular,
+    monospace;
+  overflow-wrap: anywhere;
+}
+header code {
+  color: #b6e6d8;
+}
+.kicker {
+  font-weight: 600;
+  color: var(--teal);
+  letter-spacing: 1px;
+  font-size: 12px;
+}
+nav b {
+  font:
+    12px ui-monospace,
+    monospace;
+  margin-right: 5px;
+}
+.badge,
+.step > b {
+  background: #def3ea;
+  color: #04664e;
+  border-radius: 6px;
+  font-size: 13px;
+  padding: 4px 10px;
+}
+button,
+select {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: inherit;
+  background: white;
+  border: 1px solid #c4d6d0;
+  border-radius: 8px;
+  cursor: pointer;
+  padding: 8px 13px;
+  max-width: 100%;
+  min-height: 38px;
+}
+button:enabled:hover,
+select:hover {
+  border-color: #158569;
+  color: var(--teal);
+  background: #eefaf4;
+}
+button:disabled {
+  opacity: 0.46;
+  cursor: default;
+}
+button.primary {
+  color: white;
+  background: var(--teal);
+  border-color: var(--teal);
+}
+button.primary:enabled:hover {
+  background: #004f42;
+  color: white;
+}
+nav {
+  border-bottom: 1px solid #ccdbd7;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+nav button {
+  border: none;
+  background: transparent;
+  padding: 14px 16px;
+  border-radius: 0;
+  border-bottom: 3px solid transparent;
+}
+nav [aria-current="true"] {
+  border-color: var(--teal);
+  color: var(--teal);
+  font-weight: 650;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  margin-bottom: 60px;
+}
+article,
+aside {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 24px;
+  box-shadow: 0 3px 7px #24332f04;
+  min-width: 0;
+}
+article + article {
+  margin-top: 16px;
+}
+aside {
+  position: sticky;
+  top: 12px;
+}
+#log {
+  overflow: auto;
+  max-height: calc(100vh - 185px);
+  min-height: 290px;
+  scrollbar-width: thin;
+}
+#log:empty:before {
+  content: "操作左侧实验，观察请求与响应。";
+  display: block;
+  padding: 36px 12px;
+  text-align: center;
+  color: var(--sub);
+  font-size: 14px;
+  background: var(--bg);
+  border-radius: 10px;
+}
+article details,
+#log details,
+.step,
+.job {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.step {
+  display: flex;
+  align-items: baseline;
+  gap: 15px;
+  padding: 19px 0;
+}
+.step:last-child {
+  padding-bottom: 0;
+}
+.step > b {
+  font-weight: 600;
+}
+i {
+  display: inline-block;
+  background: #17aa7f;
+  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+  margin: 0 9px 2px 0;
+}
+#clear {
+  min-height: 28px;
+  padding: 3px 8px;
+  font-size: 12px;
+}
+summary {
+  cursor: pointer;
+  color: #25464a;
+}
+summary time {
+  font-size: 11px;
+  color: #668082;
+  margin-right: 9px;
+}
+details[open] summary {
+  color: var(--teal);
+}
+pre,
+.inset {
+  white-space: pre-wrap;
+  background: #eff5f3;
+  padding: 14px;
+  border-radius: 9px;
+  margin: 12px 0;
+  max-height: 380px;
+  overflow: auto;
+}
+pre:empty {
+  display: none;
+}
+.job pre {
+  font-family: inherit;
+  font-size: 14px;
+}
+#log pre {
+  background: #102d32;
+  color: #ceefe3;
+  font-size: 12px;
+  max-height: 340px;
+}
+.inset code {
+  display: block;
+  color: var(--teal);
+  font-weight: 600;
+}
+.row {
+  margin: 12px 0;
+}
+.row:last-child {
+  margin-bottom: 0;
+}
+.field {
+  display: grid;
+  gap: 5px;
+  color: var(--sub);
+  font-size: 13px;
+  flex: 1 1 180px;
+}
+.field select {
+  color: var(--ink);
+  min-width: 0;
+}
+input {
+  accent-color: var(--teal);
+}
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 10px 14px;
+  font-size: 14px;
+  margin-bottom: 0;
+}
+dd {
+  margin: 0;
+}
+#notice {
+  background: #fff5d8;
+  padding: 10px 16px;
+  border-radius: 10px;
+  margin: 0 0 14px;
+  color: #774f0d;
+}
+#catalog {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 12px 0;
+}
+#catalog details {
+  padding: 8px;
+  background: var(--bg);
+  border: none;
+  border-radius: 6px;
+  min-width: 0;
+}
+.job > code {
+  display: block;
+  font-size: 12px;
+  color: var(--sub);
+}
+progress {
+  width: 100%;
+  accent-color: var(--teal);
+  height: 7px;
+}
+.job .row {
+  margin: 6px 0;
+}
+@media (max-width: 850px) {
+  .wrap {
+    padding: 0 15px;
+  }
+  .layout {
+    grid-template-columns: 100%;
+  }
+  aside {
+    position: static;
+  }
+  article,
+  aside {
+    padding: 17px;
+  }
+  nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+  nav button {
+    padding: 9px 4px;
+  }
+  header code {
+    display: none;
+  }
+  .title {
+    margin: 16px 0;
+  }
+  #catalog {
+    grid-template-columns: 1fr;
+  }
+  h1 {
+    font-size: 26px;
+  }
+  .field {
+    flex-basis: 100%;
+  }
+  #log {
+    min-height: 100px;
+  }
+}

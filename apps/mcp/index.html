@@ -3,41 +3,94 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Lab · 电商 MCP 实验</title>
-<style>
-*{box-sizing:border-box}body{margin:0;color:#122e34;background:#f3f5f3;font:15px/1.6 system-ui,sans-serif}header{background:#103a39;color:white}header div,main{max-width:1140px;padding:0 28px;margin:auto}header div{display:flex;align-items:center;justify-content:space-between;height:68px}header strong{font-size:21px;letter-spacing:1px}small,code,pre,header span{font:13px/1.6 ui-monospace,monospace}header span{color:#aee8d5}h1{font-size:clamp(26px,4vw,38px);letter-spacing:-1px;margin:32px 0 2px}p{color:#456467;margin:0 0 18px}h2{font-size:18px;margin:0 0 14px}h2 small{color:#087356;margin-right:12px}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;margin:24px 0}section{background:white;padding:22px;border-radius:14px;border:1px solid #dce4e0}.left{display:grid;gap:16px;align-content:start;min-width:0}button,select{font:inherit;font-weight:500;color:inherit;border-radius:7px;border:1px solid #cbdad5;padding:8px 13px;background:white;cursor:pointer}button:enabled:hover{border-color:#07835e;color:#086146}button:disabled,select:disabled{opacity:.5;cursor:default}button.go,button.go:hover:enabled{background:#087255;color:white;border-color:#087255}button.go:hover:enabled{background:#005c43}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}fieldset{padding:0;margin:0;border:0;min-width:0}#log{max-height:690px;overflow:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;border-radius:9px;background:#f1f6f5;margin:8px 0}details{border-top:1px solid #dfebe7;padding:11px 0}summary{cursor:pointer;font:14px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}#notice{color:#056047;word-break:break-word}#report{font:inherit}#report:empty{display:none}label{display:flex;align-items:center;gap:4px}input{accent-color:#087255}#log:empty:after{content:"授权后，在这里查看协议方法、请求参数和结果。";color:#5c7073}a{color:#096553}@media(max-width:760px){.grid{grid-template-columns:100%}header div,main{padding:0 14px}section{padding:16px}header span{font-size:11px}}
-</style>
+<title>AI Lab · 电商 MCP 实验台</title>
+<link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header><div><strong>AI LAB</strong><span>01 / MCP · 2026-07-28</span></div></header>
-<main>
-<h1>店铺经营报告</h1>
-<p>从模拟商家授权到读取报告，观察一次完整的 MCP 调用。</p>
-<div class="grid">
-<div class="left">
-<section>
-<h2><small>01</small>商家授权</h2>
-<p id="notice" role="status">尚未授权 · 仅使用本机模拟数据</p>
-<div class="row"><button type="button" id="login" class="go">登录并授权</button><button type="button" id="refresh" disabled>刷新令牌</button><button type="button" id="logout" disabled>撤销</button></div>
+<header><div class="wrap bar"><strong><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 4h8M14 4v9L5 26q-1 2 2 2h18q3 0 2-2l-9-13V4M10 20h12"/></svg>AI Lab</strong><span>实验 01　/　电商 MCP</span><code>2026-07-28</code></div></header>
+<main class="wrap">
+<div class="bar title"><div><h1>店铺经营实验台</h1><p>从商家授权到异步报告，逐步查看客户端与服务端的通信。</p></div>
+<div class="row"><span class="badge" id="who">未授权</span><select id="shop" aria-label="选择店铺" hidden></select></div></div>
+<nav>
+<button type="button" data-tab="auth"><b>01</b> 授权</button>
+<button type="button" data-tab="discover" disabled><b>02</b> 能力与工具</button>
+<button type="button" data-tab="read" disabled><b>03</b> 资源与 Skills</button>
+<button type="button" data-tab="jobs" disabled><b>04</b> 长任务 <span id="count"></span></button>
+</nav>
+<div id="notice" role="status" hidden></div>
+<div class="layout">
+<div class="workspace">
+<section id="auth">
+<article>
+<span class="kicker">OAUTH 2.1　/　PKCE</span>
+<h2>商家授权</h2>
+<p>这里使用本机模拟商家，网页直接充当 MCP 客户端。无需安装插件或配置 Codex。</p>
+<div id="initial">
+<div class="step"><b>1</b><div><h3>查看授权要求</h3><p>不带令牌访问 /mcp，查看 401 和两份 OAuth 元数据。</p><button type="button" id="probe">探测服务</button></div></div>
+<div class="step"><b>2</b><div><h3>选择访问范围</h3><p>先用只读权限观察工具列表，也可以直接体验完整报告流程。</p>
+<div class="row"><button type="button" class="primary" id="login">只读授权</button><button type="button" id="full">授权并体验报告 →</button></div></div></div>
+</div>
+<div id="signed" hidden>
+<div class="inset"><small>已授予的 Scope</small><code id="scope"></code><p id="expiry"></p></div>
+<div class="row"><button type="button" class="primary" id="next">查看可用工具 →</button><button type="button" id="upgrade">申请报告权限</button><button type="button" id="refresh">刷新令牌</button><button type="button" id="logout">撤销授权</button></div>
+</div>
+</article>
+<article><h3>授权数据保存在哪里？</h3>
+<dl><dt>网页内存</dt><dd>访问令牌 5 分钟，刷新令牌 24 小时。刷新页面需再次登录。</dd>
+<dt>服务端内存</dt><dd>模拟商家、授权范围和令牌映射。服务重启后需重新授权。</dd>
+<dt>SQLite</dt><dd>作业、指标快照与报告按商家保存。刷新或重启后可恢复。</dd></dl>
+</article>
 </section>
-<section>
-<h2><small>02</small>发现服务与读取资料</h2>
-<fieldset disabled id="discovery">
-<div class="row"><button type="button" data-method="server/discover">服务能力</button><button type="button" data-method="tools/list">工具</button><button type="button" data-method="resources/list">资源</button><button type="button" data-method="prompts/list">提示词</button><button type="button" id="skill">公开 Skill</button></div>
-<div class="row"><select id="shop" aria-label="店铺"></select><button type="button" id="orders">查询订单</button><button type="button" id="metrics">指标口径</button></div>
-</fieldset>
+<section id="discover" hidden>
+<article>
+<span class="kicker">DISCOVERY　/　TOOLS</span>
+<h2>能力发现</h2>
+<div class="row"><button type="button" id="legacy">旧版 initialize</button><button type="button" id="modern">server/discover</button><button type="button" id="tools">tools/list</button></div>
+<label class="field">只读时如何展示报告工具
+<select id="policy"><option value="hint">隐藏工具，在指令里提示申请权限</option><option value="hidden">隐藏工具，不提示</option><option value="challenge">展示全部，调用时检查权限</option></select></label>
+<p id="instruction" class="inset"></p>
+<h3 id="toolCount">工具列表</h3><div id="catalog"></div>
+<details><summary>查看模型可用的上下文（模拟）</summary><pre id="context"></pre></details>
+</article>
+<article><h3>调用店铺工具</h3>
+<div class="row"><button type="button" data-call="list_shops">可见店铺</button><button type="button" data-call="list_orders">订单</button><button type="button" data-call="list_products">商品</button><button type="button" data-call="get_metrics">经营指标</button><button type="button" data-go="jobs">生成报告 →</button></div>
+<pre id="business"></pre>
+</article>
 </section>
-<section>
-<h2><small>03</small>异步报告</h2>
-<fieldset disabled id="jobs">
-<div class="row"><label><input type="checkbox" id="native" checked>使用 Tasks 扩展</label></div>
-<p>关闭后用普通工具查询同一个后台任务系统。</p>
-<div class="row"><button type="button" class="go" id="generate">生成报告</button><button type="button" id="cancel" disabled>取消任务</button></div>
-</fieldset>
-<pre id="report" aria-live="polite"></pre>
+<section id="read" hidden>
+<article>
+<span class="kicker">RESOURCES　/　PROMPTS</span>
+<h2>按需加载资料</h2>
+<p>先看目录，再读取正文。只有明确选入的资料才会加入本页的模拟上下文。</p>
+<div class="row"><button type="button" data-rpc="resources/list">资源目录</button><button type="button" data-rpc="resources/templates/list">报告 URI 模板</button><button type="button" id="metrics">读取指标文档</button></div>
+<div class="row"><button type="button" data-rpc="prompts/list">提示词目录</button><button type="button" id="prompt">获取店铺诊断提示词</button></div>
+</article>
+<article><h3>本地、远程与服务端流程</h3>
+<p>本地文件只在浏览器内读取。远程 Skill 先列出清单，再读取并核对文件。内部诊断规则仅在生成报告时执行。</p>
+<div class="row"><button type="button" id="local">选择本地 SKILL.md</button><input type="file" id="file" accept=".md" hidden>
+<button type="button" id="skills">远程目录</button><button type="button" id="skill">读取 shop-guide</button><button type="button" id="private">尝试读取内部流程</button></div></article>
+<article><div class="bar"><h3 id="source">资料预览</h3><button type="button" id="include" disabled>加入模拟上下文</button></div><pre id="document">请选择上方的资料。</pre>
+<p>只展示文本，不执行文档里的命令。</p></article>
+</section>
+<section id="jobs" hidden>
+<article>
+<span class="kicker">TASKS　/　BACKGROUND</span>
+<h2>生成经营报告</h2>
+<div class="row"><label class="field">结果交付<select id="mode"><option value="sse">Tasks · SSE 主动推送</option><option value="poll">Tasks · 客户端轮询</option><option value="tool">Tools · 普通作业查询</option></select></label>
+<label class="field">模拟耗时<select id="duration"><option value="3">3 秒</option><option value="15" selected>15 秒</option><option value="600">10 分钟</option></select></label>
+</div>
+<p id="explain"></p>
+<div class="row"><button type="button" class="primary" id="generate">生成报告</button><button type="button" id="offline" disabled>断开推送</button><label><input id="fail" type="checkbox"> 模拟失败</label></div>
+<div id="stepup" class="inset" hidden><h3>需要 reports:generate</h3><p>当前权限不足，服务返回 403。重新授权同一商家后重试这次提交。</p><button type="button" id="retry">授权并重试</button></div>
+</article>
+<article><div class="bar"><h3>会话与作业</h3><span id="watch" class="badge"></span></div>
+<p>宿主用规则模拟挂起与恢复。等待期间仍可操作其他页面，本实验不调用大模型。</p>
+<div id="history"></div></article>
 </section>
 </div>
-<section><h2>调用记录</h2><p>最新请求在上方，点击可查看详情。令牌不显示在记录中。</p><div id="log"></div></section>
+<aside><div class="bar"><h3><i></i>通信记录</h3><button type="button" id="clear">清空</button></div>
+<p>最新事件在上方 · 点击展开报文 · 凭证已省略</p>
+<div id="log"></div></aside>
 </div>
 </main>
 <script type="module" src="/client.js"></script>

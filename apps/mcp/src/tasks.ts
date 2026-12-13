@@ -9,19 +9,30 @@ const capabilities = z.object({
     extensions: z.object({ [tasksId]: z.object({}) }),
   }),
 })
-function state(j: Job) {
+function interval(j: Job) {
+  return j.duration >= 60000 ? 10000 : 500
+}
+export function state(j: Job) {
   return {
     taskId: j.id,
     status: j.status,
     createdAt: new Date(j.created).toISOString(),
     lastUpdatedAt: new Date(j.updated).toISOString(),
     ttlMs: null,
-    pollIntervalMs: 500,
+    pollIntervalMs: interval(j),
+    ...(j.status === 'failed' ? { error: { code: -32603, message: '模拟报告执行失败' } } : {}),
+    ...(j.report ? { result: { resultType: 'complete', ...summary(j) } } : {}),
   }
 }
 export function summary(j: Job) {
   const uri = `report://shop/${j.id}`
-  const result = { jobId: j.id, shopId: j.shop, status: j.status, ...(j.report ? { uri } : {}) }
+  const result = {
+    jobId: j.id,
+    pollIntervalMs: interval(j),
+    shopId: j.shop,
+    status: j.status,
+    ...(j.report ? { uri } : {}),
+  }
   const content = [{ type: 'text' as const, text: JSON.stringify(result) }]
   return {
     structuredContent: result,
@@ -58,10 +69,7 @@ export function tasks(db: Jobs, user: string): ServerExtension {
       })
       ext.setRequestHandler('tasks/get', { params }, ({ taskId }) => {
         const j = lookup(taskId)
-        return {
-          ...state(j),
-          ...(j.report ? { result: { resultType: 'complete', ...summary(j) } } : {}),
-        }
+        return state(j)
       })
       ext.setRequestHandler('tasks/cancel', { params }, ({ taskId }) => {
         lookup(taskId)

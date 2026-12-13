@@ -4,11 +4,13 @@
 
 ```mermaid
 flowchart TB
-    Browser[本地浏览器客户端] --> App[apps/mcp]
+    Browser[网页客户端与模拟 Agent] -->|MCP 和 OAuth| App[apps/mcp]
+    App -->|SSE 任务推送| Browser
     Client[官方 SDK 测试客户端] --> App
     App --> Auth[packages/demo-oauth]
     App --> Commerce[packages/mock-commerce]
     App --> Jobs[应用内报告任务与 SQLite]
+    Jobs --> Rules[服务端诊断规则]
 ```
 
 ## 依赖边界
