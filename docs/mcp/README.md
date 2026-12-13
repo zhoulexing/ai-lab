@@ -39,16 +39,16 @@ sequenceDiagram
     M-->>B: 重新校验归属后返回报告
 ```
 
-| 能力 | 位置与接口 |
-| --- | --- |
-| OAuth 模拟授权 | [demo-oauth](../../packages/demo-oauth/src/index.ts) 提供受保护资源和授权服务器元数据、`/oauth/authorize`、`/oauth/token`、`/oauth/revoke` |
-| 模拟 REST | [mock-commerce](../../packages/mock-commerce/src/index.ts) 提供 `GET /api/shops` 和 `GET /api/shops/{id}/{orders,products,metrics}` |
-| MCP 网关与适配 | [app.ts](../../apps/mcp/src/app.ts) 将 `/mcp` 的 Streamable HTTP 请求交给官方 SDK v2，按授权主体调用同进程的 Hono 路由 |
-| 工具 | `list_shops`、`list_orders`、`list_products`、`get_metrics`、`generate_report`、`get_report_job`、`cancel_report_job`、`get_report_result` |
-| 资源与提示词 | `docs://commerce/metrics`、`report://shop/{id}`、`shop_diagnosis` |
-| 报告作业 | [jobs.ts](../../apps/mcp/src/jobs.ts) 每 100 毫秒扫描到期任务，用确定性规则生成报告。数据库在 `apps/mcp/.local/reports.sqlite` |
-| 协议任务 | [tasks.ts](../../apps/mcp/src/tasks.ts) 负责按客户端声明返回句柄、查询和取消。演示中 taskId 与 jobId 使用同一 UUID |
-| 客户端 | [浏览器客户端](../../apps/mcp/client.js) 展示原始报文，[集成测试](../../apps/mcp/test/http.test.ts) 还使用官方 TypeScript Client 和内存 fetch 适配器 |
+| 能力           | 位置与接口                                                                                                                                           |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| OAuth 模拟授权 | [demo-oauth](../../packages/demo-oauth/src/index.ts) 提供受保护资源和授权服务器元数据、`/oauth/authorize`、`/oauth/token`、`/oauth/revoke`           |
+| 模拟 REST      | [mock-commerce](../../packages/mock-commerce/src/index.ts) 提供 `GET /api/shops` 和 `GET /api/shops/{id}/{orders,products,metrics}`                  |
+| MCP 网关与适配 | [app.ts](../../apps/mcp/src/app.ts) 将 `/mcp` 的 Streamable HTTP 请求交给官方 SDK v2，按授权主体调用同进程的 Hono 路由                               |
+| 工具           | `list_shops`、`list_orders`、`list_products`、`get_metrics`、`generate_report`、`get_report_job`、`cancel_report_job`、`get_report_result`           |
+| 资源与提示词   | `docs://commerce/metrics`、`report://shop/{id}`、`shop_diagnosis`                                                                                    |
+| 报告作业       | [jobs.ts](../../apps/mcp/src/jobs.ts) 每 100 毫秒扫描到期任务，用确定性规则生成报告。数据库在 `apps/mcp/.local/reports.sqlite`                       |
+| 协议任务       | [tasks.ts](../../apps/mcp/src/tasks.ts) 负责按客户端声明返回句柄、查询和取消。演示中 taskId 与 jobId 使用同一 UUID                                   |
+| 客户端         | [浏览器客户端](../../apps/mcp/client.js) 展示原始报文，[集成测试](../../apps/mcp/test/http.test.ts) 还使用官方 TypeScript Client 和内存 fetch 适配器 |
 
 ## 约束与验证
 
