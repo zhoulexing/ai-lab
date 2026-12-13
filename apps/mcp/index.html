@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Lab · 电商 MCP 实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#122e34;background:#f3f5f3;font:15px/1.6 system-ui,sans-serif}header{background:#103a39;color:white}header div,main{max-width:1140px;padding:0 28px;margin:auto}header div{display:flex;align-items:center;justify-content:space-between;height:68px}header strong{font-size:21px;letter-spacing:1px}small,code,pre,header span{font:13px/1.6 ui-monospace,monospace}header span{color:#aee8d5}h1{font-size:clamp(26px,4vw,38px);letter-spacing:-1px;margin:32px 0 2px}p{color:#456467;margin:0 0 18px}h2{font-size:18px;margin:0 0 14px}h2 small{color:#087356;margin-right:12px}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;margin:24px 0}section{background:white;padding:22px;border-radius:14px;border:1px solid #dce4e0}.left{display:grid;gap:16px;align-content:start;min-width:0}button,select{font:inherit;font-weight:500;color:inherit;border-radius:7px;border:1px solid #cbdad5;padding:8px 13px;background:white;cursor:pointer}button:enabled:hover{border-color:#07835e;color:#086146}button:disabled,select:disabled{opacity:.5;cursor:default}button.go,button.go:hover:enabled{background:#087255;color:white;border-color:#087255}button.go:hover:enabled{background:#005c43}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}fieldset{padding:0;margin:0;border:0;min-width:0}#log{max-height:690px;overflow:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;border-radius:9px;background:#f1f6f5;margin:8px 0}details{border-top:1px solid #dfebe7;padding:11px 0}summary{cursor:pointer;font:14px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}#notice{color:#056047;word-break:break-word}#report{font:inherit}#report:empty{display:none}label{display:flex;align-items:center;gap:4px}input{accent-color:#087255}#log:empty:after{content:"授权后，在这里查看协议方法、请求参数和结果。";color:#5c7073}a{color:#096553}@media(max-width:760px){.grid{grid-template-columns:100%}header div,main{padding:0 14px}section{padding:16px}header span{font-size:11px}}
+</style>
+</head>
+<body>
+<header><div><strong>AI LAB</strong><span>01 / MCP · 2026-07-28</span></div></header>
+<main>
+<h1>店铺经营报告</h1>
+<p>从模拟商家授权到读取报告，观察一次完整的 MCP 调用。</p>
+<div class="grid">
+<div class="left">
+<section>
+<h2><small>01</small>商家授权</h2>
+<p id="notice" role="status">尚未授权 · 仅使用本机模拟数据</p>
+<div class="row"><button type="button" id="login" class="go">登录并授权</button><button type="button" id="refresh" disabled>刷新令牌</button><button type="button" id="logout" disabled>撤销</button></div>
+</section>
+<section>
+<h2><small>02</small>发现服务与读取资料</h2>
+<fieldset disabled id="discovery">
+<div class="row"><button type="button" data-method="server/discover">服务能力</button><button type="button" data-method="tools/list">工具</button><button type="button" data-method="resources/list">资源</button><button type="button" data-method="prompts/list">提示词</button><button type="button" id="skill">公开 Skill</button></div>
+<div class="row"><select id="shop" aria-label="店铺"></select><button type="button" id="orders">查询订单</button><button type="button" id="metrics">指标口径</button></div>
+</fieldset>
+</section>
+<section>
+<h2><small>03</small>异步报告</h2>
+<fieldset disabled id="jobs">
+<div class="row"><label><input type="checkbox" id="native" checked>使用 Tasks 扩展</label></div>
+<p>关闭后用普通工具查询同一个后台任务系统。</p>
+<div class="row"><button type="button" class="go" id="generate">生成报告</button><button type="button" id="cancel" disabled>取消任务</button></div>
+</fieldset>
+<pre id="report" aria-live="polite"></pre>
+</section>
+</div>
+<section><h2>调用记录</h2><p>最新请求在上方，点击可查看详情。令牌不显示在记录中。</p><div id="log"></div></section>
+</div>
+</main>
+<script type="module" src="/client.js"></script>
+</body></html>
