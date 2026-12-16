@@ -2,6 +2,7 @@ packages:
   - apps/*
   - packages/*
   - plugins/*
+  - sdk/typescript
 
 catalog:
   "@modelcontextprotocol/server": 2.5.0
@@ -10,3 +11,5 @@ catalog:
   hono: 4.13.16
   tsx: 4.23.15
   zod: 4.6.7
+  "@earendil-works/pi-ai": 1.10.0
+  "@earendil-works/pi-schema": 1.10.0

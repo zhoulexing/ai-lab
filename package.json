@@ -7,7 +7,8 @@
     "node": ">=24.0.0"
   },
   "scripts": {
-    "dev": "turbo run dev",
+    "dev": "turbo run dev --filter=!@ai-lab/agent-cli",
+    "agent": "tsx --tsconfig packages/agent-cli/tsconfig.json --conditions=@ai-lab/source packages/agent-cli/src/main.ts",
     "mcp": "pnpm --filter @ai-lab/mcp dev",
     "build": "turbo run build",
     "lint": "biome check .",
@@ -18,10 +19,12 @@
     "check": "pnpm lint && pnpm check:deps && pnpm typecheck && pnpm test"
   },
   "devDependencies": {
+    "@ai-lab/agent-cli": "workspace:*",
     "@biomejs/biome": "2.6.4",
     "@types/node": "24.19.2",
     "turbo": "2.11.10",
     "typescript": "5.9.3",
-    "vitest": "4.1.12"
+    "vitest": "4.1.12",
+    "tsx": "catalog:"
   }
 }
